@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dia das Mães 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  :root {
+    --rose:    #c4607a;
+    --rose-lt: #e8a0b4;
+    --blush:   #f5d8e2;
+    --ivory:   #fdf6f0;
+    --plum:    #7a3050;
+    --gold:    #c8995a;
+    --cream:   #fffaf6;
+  }
+ 
+  html, body {
+    height: 100%;
+    background: var(--cream);
+    overflow: hidden;
+  }
+ 
+  /* ── canvas pétalas ── */
+  #petalCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+ 
+  /* ── wrapper principal ── */
+  #app {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+ 
+  /* ── cartão ── */
+  .card {
+    background: rgba(255,250,246,0.82);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(196,96,122,0.18);
+    border-radius: 28px;
+    padding: 3rem 3.2rem 2.6rem;
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    box-shadow:
+      0 2px 60px rgba(196,96,122,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.9);
+    animation: cardIn 1.2s cubic-bezier(.22,1,.36,1) both;
+  }
+ 
+  @keyframes cardIn {
+    from { opacity:0; transform: translateY(40px) scale(.96); }
+    to   { opacity:1; transform: translateY(0)   scale(1);    }
+  }
+ 
+  /* ── flor animada ── */
+  .flower {
+    font-size: 3rem;
+    display: inline-block;
+    animation: bloom 1.4s cubic-bezier(.34,1.56,.64,1) .2s both;
+    margin-bottom: .8rem;
+  }
+ 
+  @keyframes bloom {
+    from { opacity:0; transform: scale(.2) rotate(-30deg); }
+    to   { opacity:1; transform: scale(1)  rotate(0deg);   }
+  }
+ 
+  /* ── cabeçalho ── */
+  .tag {
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: .7rem;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--rose-lt);
+    margin-bottom: .5rem;
+    animation: fadeUp 1s .5s both;
+  }
+ 
+  h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 2.4rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--plum);
+    line-height: 1.15;
+    margin-bottom: 2rem;
+    animation: fadeUp 1s .7s both;
+  }
+ 
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0);    }
+  }
+ 
+  /* ── área de texto ── */
+  .text-area {
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.8rem;
+  }
+ 
+  .msg {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.18rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: #5c2a42;
+    display: none;
+    animation: msgIn .65s cubic-bezier(.22,1,.36,1) both;
+  }
+ 
+  .msg.active { display: block; }
+ 
+  @keyframes msgIn {
+    from { opacity:0; transform: translateY(12px); }
+    to   { opacity:1; transform: translateY(0);    }
+  }
+ 
+  .msg em {
+    font-style: italic;
+    color: var(--rose);
+  }
+ 
+  .msg .final-sig {
+    display: block;
+    margin-top: 1.4rem;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 1rem;
+  }
+ 
+  /* ── divisor floral ── */
+  .floral-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 1.4rem 0 1.8rem;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s both;
+  }
+ 
+  .floral-divider span { flex:1; height:1px; background: linear-gradient(to right, transparent, rgba(196,96,122,.25), transparent); }
+ 
+  .floral-divider i { font-size: 1rem; color: var(--rose-lt); }
+ 
+  /* ── dots ── */
+  .dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 1.6rem;
+    animation: fadeUp 1s 1.3s both;
+  }
+ 
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(196,96,122,.2);
+    border: none;
+    cursor: pointer;
+    transition: background .3s, transform .25s;
+    padding: 0;
+  }
+ 
+  .dot.on {
+    background: var(--rose);
+    transform: scale(1.4);
+  }
+ 
+  /* ── botões ── */
+  .btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    animation: fadeUp 1s 1.5s both;
+  }
+ 
+  button.nav {
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: .8rem;
+    letter-spacing: .12em;
+    padding: .65rem 1.8rem;
+    border-radius: 50px;
+    cursor: pointer;
+    border: 1px solid rgba(196,96,122,.35);
+    background: transparent;
+    color: var(--plum);
+    transition: all .25s;
+  }
+ 
+  button.nav:hover {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+ 
+  button.nav.primary {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #fff;
+  }
+ 
+  button.nav.primary:hover {
+    background: var(--plum);
+    border-color: var(--plum);
+  }
+ 
+  /* ── partículas coração ── */
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 1.4rem;
+    animation: sparkleUp 1.3s ease forwards;
+  }
+ 
+  @keyframes sparkleUp {
+    0%   { opacity:1; transform: translateY(0)     scale(1);   }
+    100% { opacity:0; transform: translateY(-110px) scale(.4); }
+  }
+ 
+  /* ── pétalas caindo ── */
+  @keyframes petalFall {
+    0%   { transform: translateY(-20px) rotate(0deg)   translateX(0); opacity: .85; }
+    50%  { transform: translateY(50vh)  rotate(200deg) translateX(30px); }
+    100% { transform: translateY(110vh) rotate(420deg) translateX(-20px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+ 
+<canvas id="petalCanvas"></canvas>
+ 
+<div id="app">
+  <div class="card">
+    <div class="flower">🌸</div>
+    <p class="tag">12 de maio · Dia das Mães</p>
+    <h1>Para você, Mãe</h1>
+ 
+    <div class="text-area">
+      <p class="msg active" id="m0">
+        Existe uma palavra que o mundo inteiro conhece, que atravessa idiomas e séculos —
+        e essa palavra é <em>mãe</em>. Não há título maior. Não há amor mais puro do que
+        aquele que escolhe, todos os dias, continuar dando.
+      </p>
+      <p class="msg" id="m1">
+        Você foi a minha <em>primeira casa</em>. Antes de eu conhecer o mundo, já conhecia
+        o cheiro da sua pele, o ritmo do seu coração, a música da sua voz. E mesmo depois
+        que cresci, ainda carrego tudo isso dentro de mim — como um lar que anda comigo
+        pra onde eu for.
+      </p>
+      <p class="msg" id="m2">
+        Mãe é aquela que acorda antes do sol para cuidar, que dorme depois de todos para
+        garantir que ninguém passe frio. É quem guarda os nossos segredos, chora nossas
+        dores, vibra com nossas vitórias — muitas vezes em silêncio, sem pedir nada
+        em troca.
+      </p>
+      <p class="msg" id="m3">
+        Obrigada por cada vez que ficou ao meu lado sem eu precisar pedir. Pelos abraços
+        que curaram o que nenhum remédio alcançava. Pelo olhar que dizia
+        <em>"eu acredito em você"</em> nos momentos em que eu não acreditava em mim.
+      </p>
+      <p class="msg" id="m4">
+        Que neste dia você sinta, em cada detalhe, o quanto é amada — não só hoje, mas
+        em cada manhã que você abre os olhos e escolhe ser quem você é. Você merece flores,
+        descanso, alegria e tudo o que há de mais bonito nessa vida.
+        <span class="final-sig">Com amor eterno ✦<br><span style="font-size:1.15rem; color: var(--plum); letter-spacing:.05em;">— Seu nanam</span></span>
+      </p>
+    </div>
+ 
+    <div class="floral-divider">
+      <span></span><i>🌷</i><span></span>
+    </div>
+ 
+    <div class="dots" id="dotsRow"></div>
+ 
+    <div class="btns">
+      <button class="nav" id="btnPrev">← Anterior</button>
+      <button class="nav primary" id="btnNext">Próximo →</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+  /* ── state ── */
+  const msgs  = document.querySelectorAll('.msg');
+  const total = msgs.length;
+  let cur = 0;
+ 
+  /* ── dots ── */
+  const dotsRow = document.getElementById('dotsRow');
+  const dots = Array.from({length: total}, (_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.setAttribute('aria-label', 'Mensagem ' + (i+1));
+    d.addEventListener('click', () => goTo(i));
+    dotsRow.appendChild(d);
+    return d;
+  });
+ 
+  function goTo(n) {
+    msgs[cur].classList.remove('active');
+    dots[cur].classList.remove('on');
+    cur = ((n % total) + total) % total;
+    msgs[cur].classList.add('active');
+    dots[cur].classList.add('on');
+    document.getElementById('btnNext').textContent =
+      cur === total - 1 ? '✦ Recomeçar' : 'Próximo →';
+  }
+ 
+  document.getElementById('btnNext').addEventListener('click', e => {
+    burst(e.clientX, e.clientY);
+    goTo(cur + 1);
+  });
+ 
+  document.getElementById('btnPrev').addEventListener('click', () => goTo(cur - 1));
+ 
+  /* ── burst de corações ── */
+  function burst(x, y) {
+    const syms = ['❤️','🌸','💕','🌷','✨','💖'];
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'sparkle';
+        el.textContent = syms[Math.floor(Math.random() * syms.length)];
+        el.style.left = (x + (Math.random() - .5) * 90) + 'px';
+        el.style.top  = (y + (Math.random() - .5) * 40) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1400);
+      }, i * 70);
+    }
+  }
+ 
+  /* ── pétalas canvas ── */
+  const canvas = document.getElementById('petalCanvas');
+  const ctx    = canvas.getContext('2d');
+  const colors = ['#f4a7c3','#f7cde0','#fbd5e8','#e8a0bf','#f9e4ef','#c97faa','#ffb7cc','#e06090'];
+  let petals   = [];
+ 
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+ 
+  function newPetal() {
+    return {
+      x:   Math.random() * canvas.width,
+      y:   -20,
+      r:   6 + Math.random() * 9,
+      rot: Math.random() * Math.PI * 2,
+      dRot: (Math.random() - .5) * .06,
+      vy:  1.2 + Math.random() * 1.8,
+      vx:  (Math.random() - .5) * .8,
+      col: colors[Math.floor(Math.random() * colors.length)],
+      alpha: .7 + Math.random() * .25,
+    };
+  }
+ 
+  function drawPetal(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.col;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.r, p.r * 1.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+ 
+  let lastSpawn = 0;
+  function loop(ts) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+ 
+    if (ts - lastSpawn > 900) {
+      petals.push(newPetal());
+      lastSpawn = ts;
+    }
+ 
+    petals = petals.filter(p => p.y < canvas.height + 30);
+    petals.forEach(p => {
+      p.x   += p.vx;
+      p.y   += p.vy;
+      p.rot += p.dRot;
+      drawPetal(p);
+    });
+ 
+    requestAnimationFrame(loop);
+  }
+ 
+  for (let i = 0; i < 8; i++) {
+    const p = newPetal();
+    p.y = Math.random() * canvas.height;
+    petals.push(p);
+  }
+ 
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
